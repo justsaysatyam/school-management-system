@@ -137,8 +137,11 @@ urlpatterns = [
     # Grade Configuration (Admin)
     path('admin/grade-config/', views.admin_grade_config, name='admin_grade_config'),
     
-    # School Settings & Principal Signature (Admin)
+    # School Settings & Principal Signature & Hero Media (Admin)
     path('admin/school-settings/', views.admin_school_settings, name='admin_school_settings'),
+    path('admin/hero-slides/add/', views.admin_hero_slide_add, name='admin_hero_slide_add'),
+    path('admin/hero-slides/<int:pk>/delete/', views.admin_hero_slide_delete, name='admin_hero_slide_delete'),
+    path('admin/hero-slides/<int:pk>/toggle/', views.admin_hero_slide_toggle, name='admin_hero_slide_toggle'),
 
     # Marquee Text Manager (Admin)
     path('admin/marquee/', views.admin_marquee_manager, name='admin_marquee_manager'),

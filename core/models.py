@@ -369,6 +369,7 @@ class SchoolInfo(models.Model):
     logo = models.BinaryField(blank=True, null=True)
     logo_mimetype = models.CharField(max_length=100, blank=True, null=True)
     logo_filename = models.CharField(max_length=255, blank=True, null=True)
+    logo_url = models.URLField(max_length=500, blank=True, null=True, help_text='External school logo URL (optional)')
     principal_signature = models.BinaryField(blank=True, null=True)
     principal_signature_mimetype = models.CharField(max_length=100, blank=True, null=True)
     principal_signature_filename = models.CharField(max_length=255, blank=True, null=True)
@@ -424,6 +425,90 @@ class GalleryImage(models.Model):
     
     def __str__(self):
         return f"{self.title} - {self.category}"
+
+
+class HeroSlide(models.Model):
+    """Hero section media slide (Photo or Video) for the homepage carousel"""
+    MEDIA_TYPE_CHOICES = [
+        ('image', 'Photo / Image'),
+        ('video', 'Video'),
+    ]
+
+    title = models.CharField(max_length=200, blank=True, help_text="Heading/Title on the slide (Optional)")
+    subtitle = models.CharField(max_length=300, blank=True, help_text="Subtitle or description on the slide (Optional)")
+    media_type = models.CharField(max_length=10, choices=MEDIA_TYPE_CHOICES, default='image')
+    media_file = models.BinaryField(blank=True, null=True)
+    media_mimetype = models.CharField(max_length=100, blank=True, null=True)
+    media_filename = models.CharField(max_length=255, blank=True, null=True)
+    media_url = models.URLField(max_length=500, blank=True, null=True, help_text="External image or video URL (optional, used if no file uploaded)")
+    display_order = models.IntegerField(default=0, help_text="Lower numbers appear first")
+    is_active = models.BooleanField(default=True, help_text="Whether this slide is shown on homepage")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', '-created_at']
+        verbose_name = "Hero Slide"
+        verbose_name_plural = "Hero Slides"
+
+    def __str__(self):
+        return f"{self.get_media_type_display()} - {self.title or f'Slide #{self.id}'}"
+
+    @property
+    def is_video(self):
+        return self.media_type == 'video'
+
+    @property
+    def youtube_embed_url(self):
+        if not self.media_url:
+            return None
+        url = self.media_url.strip()
+        if 'youtube.com/watch' in url and 'v=' in url:
+            try:
+                video_id = url.split('v=')[1].split('&')[0]
+                return f"https://www.youtube.com/embed/{video_id}?autoplay=1&mute=1&loop=1&playlist={video_id}&controls=0"
+            except Exception:
+                pass
+        elif 'youtu.be/' in url:
+            try:
+                video_id = url.split('youtu.be/')[1].split('?')[0]
+                return f"https://www.youtube.com/embed/{video_id}?autoplay=1&mute=1&loop=1&playlist={video_id}&controls=0"
+            except Exception:
+                pass
+        elif 'youtube.com/shorts/' in url:
+            try:
+                video_id = url.split('shorts/')[1].split('?')[0]
+                return f"https://www.youtube.com/embed/{video_id}?autoplay=1&mute=1&loop=1&playlist={video_id}&controls=0"
+            except Exception:
+                pass
+        elif 'youtube.com/embed/' in url:
+            try:
+                clean = url.split('?')[0]
+                video_id = clean.split('embed/')[1].split('/')[0]
+                return f"https://www.youtube.com/embed/{video_id}?autoplay=1&mute=1&loop=1&playlist={video_id}&controls=0"
+            except Exception:
+                pass
+        elif 'drive.google.com/file/d/' in url and self.media_type == 'video':
+            try:
+                file_id = url.split('/file/d/')[1].split('/')[0]
+                return f"https://drive.google.com/file/d/{file_id}/preview"
+            except Exception:
+                pass
+        return None
+
+    @property
+    def formatted_media_url(self):
+        """Converts Google Drive image links to direct renderable links if needed"""
+        if not self.media_url:
+            return None
+        url = self.media_url.strip()
+        if 'drive.google.com/file/d/' in url and self.media_type == 'image':
+            try:
+                file_id = url.split('/file/d/')[1].split('/')[0]
+                return f"https://drive.google.com/uc?export=view&id={file_id}"
+            except Exception:
+                pass
+        return url
 
 
 class Result(models.Model):

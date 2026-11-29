@@ -150,6 +150,263 @@
         margin-bottom: 2rem;
     }
 
+    /* Hero Slider Container & Elements */
+    .hero-slider-section {
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+        background: #0a0e27;
+        padding: 0;
+    }
+
+    .hero-slider-section::before {
+        display: none !important;
+    }
+
+    .hero-slides-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    .hero-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        box-sizing: border-box;
+        transform: scale(1.04);
+        z-index: 1;
+    }
+
+    .hero-slide.active {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+        z-index: 2;
+    }
+
+    .hero-media-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .hero-slide-bg-media {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        min-width: 100%;
+        min-height: 100%;
+        width: 100%;
+        height: 100%;
+        transform: translate(-50%, -50%);
+        object-fit: cover;
+    }
+
+    .hero-youtube-iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100vw;
+        height: 56.25vw;
+        min-height: 100vh;
+        min-width: 177.77vh;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        border: none;
+    }
+
+    .hero-slide-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(10, 14, 39, 0.75) 0%, rgba(30, 27, 75, 0.65) 50%, rgba(10, 14, 39, 0.85) 100%);
+        z-index: 2;
+    }
+
+    .hero-slider-section .hero-content {
+        position: relative;
+        z-index: 3;
+    }
+
+    .hero-progress-bar-container {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.15);
+        z-index: 20;
+    }
+
+    .hero-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+        transition: width 0.05s linear;
+    }
+
+    .hero-slider-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(15, 23, 42, 0.55);
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        font-size: 2.2rem;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(8px);
+        line-height: 1;
+        padding: 0 0 4px 0;
+        user-select: none;
+    }
+
+    .hero-slider-arrow:hover {
+        background: rgba(255, 255, 255, 0.95);
+        color: #0f172a;
+        border-color: #ffffff;
+        transform: translateY(-50%) scale(1.12);
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    .hero-prev-btn {
+        left: 28px;
+    }
+
+    .hero-next-btn {
+        right: 28px;
+    }
+
+    .hero-slider-dots {
+        position: absolute;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        z-index: 20;
+        align-items: center;
+    }
+
+    .hero-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        transition: all 0.35s ease;
+        padding: 0;
+    }
+
+    .hero-dot.active {
+        width: 34px;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+    }
+
+    @media (max-width: 768px) {
+        .hero,
+        .hero-slider-section,
+        .hero-slides-wrapper,
+        .hero-slide {
+            height: 70vh !important;
+            min-height: 70vh !important;
+            height: 70dvh !important;
+            min-height: 70dvh !important;
+            max-height: 70vh !important;
+            padding: 1rem 1.25rem !important;
+        }
+
+        .hero-slider-section .hero-content,
+        .hero-content {
+            padding-top: 0.25rem;
+            max-width: 100%;
+        }
+
+        .school-logo {
+            margin-bottom: 0.35rem !important;
+        }
+
+        .school-logo img {
+            height: 68px !important;
+            width: 68px !important;
+        }
+
+        .hero h1 {
+            font-size: 1.65rem !important;
+            margin-bottom: 0.3rem !important;
+            line-height: 1.25 !important;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem !important;
+            margin-bottom: 0.3rem !important;
+        }
+
+        .hero-info {
+            font-size: 0.76rem !important;
+            margin-bottom: 0.15rem !important;
+            line-height: 1.35 !important;
+        }
+
+        .hero-slider-arrow {
+            width: 36px;
+            height: 36px;
+            font-size: 1.5rem;
+        }
+        .hero-prev-btn {
+            left: 8px;
+        }
+        .hero-next-btn {
+            right: 8px;
+        }
+
+        .hero-slider-dots {
+            bottom: 12px;
+            gap: 6px;
+        }
+
+        .hero-dot {
+            width: 9px;
+            height: 9px;
+        }
+
+        .hero-dot.active {
+            width: 24px;
+        }
+
+        .scroll-indicator {
+            display: none !important;
+        }
+    }
+
     .scroll-indicator {
         position: absolute;
         bottom: 30px;
@@ -594,14 +851,6 @@
 
     /* Responsive */
     @media (max-width: 768px) {
-        .hero h1 {
-            font-size: 2.5rem;
-        }
-
-        .hero-subtitle {
-            font-size: 1.2rem;
-        }
-
         .section-title {
             font-size: 2rem;
         }
@@ -871,11 +1120,94 @@
 {% endif %}
 
 <!-- Hero Section -->
+{% if hero_slides %}
+<!-- Dynamic Hero Slider Section (Photos & Videos) -->
+<section class="hero hero-slider-section" id="heroSliderSection">
+    <div class="hero-slides-wrapper">
+        {% for slide in hero_slides %}
+        <div class="hero-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+            <!-- Background Media -->
+            <div class="hero-media-wrapper">
+                {% if slide.media_type == 'video' %}
+                    {% if slide.youtube_embed_url %}
+                        <iframe class="hero-slide-bg-media hero-youtube-iframe" 
+                                src="{{ slide.youtube_embed_url }}" 
+                                frameborder="0" 
+                                allow="autoplay; encrypted-media" 
+                                allowfullscreen>
+                        </iframe>
+                    {% elif slide.media_url %}
+                        <video class="hero-slide-bg-media" autoplay muted loop playsinline preload="auto">
+                            <source src="{{ slide.media_url }}">
+                        </video>
+                    {% elif slide.media_file %}
+                        <video class="hero-slide-bg-media" autoplay muted loop playsinline preload="auto">
+                            <source src="{% url 'serve_binary' 'HeroSlide' slide.id 'media_file' %}" {% if slide.media_mimetype %}type="{{ slide.media_mimetype }}"{% endif %}>
+                        </video>
+                    {% endif %}
+                {% else %}
+                    {% if slide.formatted_media_url %}
+                        <img class="hero-slide-bg-media" src="{{ slide.formatted_media_url }}" alt="{{ slide.title|default:school_info.school_name }}">
+                    {% elif slide.media_url %}
+                        <img class="hero-slide-bg-media" src="{{ slide.media_url }}" alt="{{ slide.title|default:school_info.school_name }}">
+                    {% elif slide.media_file %}
+                        <img class="hero-slide-bg-media" src="{% url 'serve_binary' 'HeroSlide' slide.id 'media_file' %}" alt="{{ slide.title|default:school_info.school_name }}">
+                    {% endif %}
+                {% endif %}
+                <div class="hero-slide-overlay"></div>
+            </div>
+
+            <!-- Foreground Content -->
+            <div class="hero-content">
+                <div class="school-logo">
+                    {% if school_info.logo_url or school_info.logo %}
+                        <img src="{% if school_info.logo_url %}{{ school_info.logo_url }}{% else %}{% url 'serve_binary' 'SchoolInfo' school_info.id 'logo' %}{% endif %}" alt="{{ school_info.school_name }} Logo"
+                            style="height: 120px; width: 120px; object-fit: cover; border-radius: 50%; border: 3px solid white; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));">
+                    {% else %}
+                        <img src="{% static 'images/logo.png' %}" alt="{{ school_info.school_name }} Logo"
+                            style="height: 120px; width: 120px; object-fit: cover; border-radius: 50%; border: 3px solid white; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));">
+                    {% endif %}
+                </div>
+                <h1>{% if slide.title %}{{ slide.title }}{% else %}{{ school_info.school_name }}{% endif %}</h1>
+                <p class="hero-subtitle">{% if slide.subtitle %}{{ slide.subtitle }}{% else %}{{ school_info.motto }}{% endif %}</p>
+                <p class="hero-info">📍 {{ school_info.address }}</p>
+                <p class="hero-info">🤵 Director: {{ school_info.director_name }}</p>
+                <p class="hero-info">👨‍💼 Principal: {{ school_info.principal_name }}</p>
+                <p class="hero-info">📞 {{ school_info.contact_number }} | 📧 {{ school_info.email }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 5-Second Progress Indicator Bar -->
+    <div class="hero-progress-bar-container">
+        <div class="hero-progress-bar" id="heroProgressBar"></div>
+    </div>
+
+    {% if hero_slides|length > 1 %}
+    <!-- Slider Navigation Controls -->
+    <button class="hero-slider-arrow hero-prev-btn" onclick="heroPrevSlide()" aria-label="Previous Slide">‹</button>
+    <button class="hero-slider-arrow hero-next-btn" onclick="heroNextSlide()" aria-label="Next Slide">›</button>
+
+    <!-- Dot Indicators -->
+    <div class="hero-slider-dots">
+        {% for slide in hero_slides %}
+        <button class="hero-dot {% if forloop.first %}active{% endif %}" onclick="heroGoToSlide({{ forloop.counter0 }})" aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="scroll-indicator">
+        <span></span>
+    </div>
+</section>
+{% else %}
+<!-- Default Hero Section (When no hero slides are configured) -->
 <section class="hero">
     <div class="hero-content">
         <div class="school-logo">
-            {% if school_info.logo %}
-                <img src="{% url 'serve_binary' 'SchoolInfo' school_info.id 'logo' %}" alt="{{ school_info.school_name }} Logo"
+            {% if school_info.logo_url or school_info.logo %}
+                <img src="{% if school_info.logo_url %}{{ school_info.logo_url }}{% else %}{% url 'serve_binary' 'SchoolInfo' school_info.id 'logo' %}{% endif %}" alt="{{ school_info.school_name }} Logo"
                     style="height: 120px; width: 120px; object-fit: cover; border-radius: 50%; border: 3px solid white; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));">
             {% else %}
                 <img src="{% static 'images/logo.png' %}" alt="{{ school_info.school_name }} Logo"
@@ -893,6 +1225,7 @@
         <span></span>
     </div>
 </section>
+{% endif %}
 
 <!-- Stats Section -->
 <section class="stats-section">
@@ -1110,4 +1443,116 @@
     </div>
 </footer>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const slides = document.querySelectorAll('.hero-slider-section .hero-slide');
+        if (!slides || slides.length === 0) return;
+
+        const dots = document.querySelectorAll('.hero-slider-dots .hero-dot');
+        const progressBar = document.getElementById('heroProgressBar');
+        const SLIDE_DURATION = 5000; // Exact 5 seconds per slide
+        const PROGRESS_INTERVAL = 50; // Progress tick every 50ms
+        let currentIndex = 0;
+        let slideTimer = null;
+        let progressTimer = null;
+        let progressElapsed = 0;
+
+        function updateSlide(nextIndex) {
+            if (slides.length <= 1 && nextIndex === currentIndex) return;
+
+            // Pause video in previously active slide
+            const prevVideo = slides[currentIndex].querySelector('video');
+            if (prevVideo) {
+                try { prevVideo.pause(); } catch (e) {}
+            }
+
+            slides[currentIndex].classList.remove('active');
+            if (dots.length > currentIndex) {
+                dots[currentIndex].classList.remove('active');
+            }
+
+            currentIndex = (nextIndex + slides.length) % slides.length;
+
+            slides[currentIndex].classList.add('active');
+            if (dots.length > currentIndex) {
+                dots[currentIndex].classList.add('active');
+            }
+
+            // Play video in newly active slide
+            const currentVideo = slides[currentIndex].querySelector('video');
+            if (currentVideo) {
+                try { 
+                    currentVideo.currentTime = 0;
+                    currentVideo.play(); 
+                } catch (e) {}
+            }
+
+            resetTimers();
+        }
+
+        function nextSlide() {
+            updateSlide(currentIndex + 1);
+        }
+
+        function prevSlide() {
+            updateSlide(currentIndex - 1);
+        }
+
+        function resetTimers() {
+            if (slideTimer) clearInterval(slideTimer);
+            if (progressTimer) clearInterval(progressTimer);
+            progressElapsed = 0;
+            if (progressBar) progressBar.style.width = '0%';
+
+            if (slides.length > 1) {
+                progressTimer = setInterval(function () {
+                    progressElapsed += PROGRESS_INTERVAL;
+                    const percent = Math.min((progressElapsed / SLIDE_DURATION) * 100, 100);
+                    if (progressBar) progressBar.style.width = percent + '%';
+                }, PROGRESS_INTERVAL);
+
+                slideTimer = setInterval(function () {
+                    nextSlide();
+                }, SLIDE_DURATION);
+            }
+        }
+
+        window.heroNextSlide = function () {
+            nextSlide();
+        };
+
+        window.heroPrevSlide = function () {
+            prevSlide();
+        };
+
+        window.heroGoToSlide = function (index) {
+            updateSlide(index);
+        };
+
+        // Mobile touch swipe handling
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const sliderEl = document.getElementById('heroSliderSection');
+        if (sliderEl) {
+            sliderEl.addEventListener('touchstart', function (e) {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            sliderEl.addEventListener('touchend', function (e) {
+                touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) {
+                    nextSlide(); // swipe left -> next slide
+                } else if (touchEndX - touchStartX > 50) {
+                    prevSlide(); // swipe right -> prev slide
+                }
+            }, { passive: true });
+        }
+
+        // Initialize 5-second automatic sliding
+        resetTimers();
+    });
+</script>
 {% endblock %}

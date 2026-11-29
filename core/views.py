@@ -17,7 +17,7 @@ from .models import (
     Admin, AdminProfile, Teacher, Student, SchoolClass, Subject,
     TeacherPayment, StudentPayment, TeacherAttendance, StudentAttendance,
     Notice, Event, Exam, ExamTerm, SchoolInfo, GalleryImage, Result, Complaint, Inquiry,
-    AdmitCardRequest, ExamSchedule, GradeConfig
+    AdmitCardRequest, ExamSchedule, GradeConfig, HeroSlide
 )
 from .forms import (
     LoginForm, OTPVerificationForm, TelegramRegistrationForm,
@@ -83,9 +83,13 @@ def home(request):
     # Get recent results for public view
     recent_results = Result.objects.filter(verification_status='Verified').select_related('student', 'subject', 'student__student_class')[:5]
     
+    # Get active hero slides (photos/videos) for homepage slider
+    hero_slides = HeroSlide.objects.filter(is_active=True).order_by('display_order', '-created_at')
+
     context = {
         'school_info': school_info,
         'gallery_images': gallery_images,
+        'hero_slides': hero_slides,
         'form': form,
         'recent_results': recent_results,
     }
@@ -2379,10 +2383,23 @@ def serve_binary(request, model_name, record_id, field_name):
             from django.shortcuts import redirect as django_redirect
             return django_redirect(record.signature_url)
 
+        # If serving a logo field and logo_url is set, redirect to external URL
+        if field_name == 'logo' and hasattr(record, 'logo_url') and record.logo_url:
+            from django.shortcuts import redirect as django_redirect
+            return django_redirect(record.logo_url)
+
         # If serving a principal_signature field and principal_signature_url is set, redirect to external URL
         if field_name == 'principal_signature' and hasattr(record, 'principal_signature_url') and record.principal_signature_url:
             from django.shortcuts import redirect as django_redirect
             return django_redirect(record.principal_signature_url)
+
+        # If serving media_file/media and media_url is set, redirect to external URL
+        if field_name in ('media_file', 'media') and hasattr(record, 'media_url') and record.media_url:
+            from django.shortcuts import redirect as django_redirect
+            return django_redirect(record.media_url)
+        if field_name == 'image' and hasattr(record, 'image_url') and record.image_url:
+            from django.shortcuts import redirect as django_redirect
+            return django_redirect(record.image_url)
 
         # Get binary data
         binary_data = getattr(record, field_name, None)
@@ -2390,12 +2407,12 @@ def serve_binary(request, model_name, record_id, field_name):
             raise Http404("File not found")
         
         # Get metadata
-        mimetype = getattr(record, f"{field_name}_mimetype", "application/octet-stream")
-        filename = getattr(record, f"{field_name}_filename", f"{model_name}_{record_id}")
+        mimetype = getattr(record, f"{field_name}_mimetype", None) or getattr(record, "media_mimetype", None) or getattr(record, "mimetype", "application/octet-stream")
+        filename = getattr(record, f"{field_name}_filename", None) or getattr(record, "media_filename", None) or getattr(record, "filename", f"{model_name}_{record_id}")
         
         response = HttpResponse(binary_data, content_type=mimetype)
-        # Only set attachment for non-images or if explicitly requested
-        if 'image' not in (mimetype or ''):
+        # Only set attachment for non-images and non-videos or if explicitly requested
+        if 'image' not in (mimetype or '') and 'video' not in (mimetype or ''):
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
         
         return response
@@ -2405,7 +2422,7 @@ def serve_binary(request, model_name, record_id, field_name):
 # ===================== SCHOOL SETTINGS & PRINCIPAL SIGNATURE (ADMIN) =====================
 
 def admin_school_settings(request):
-    """Admin view to manage school information, logo, and Principal digital signature"""
+    """Admin view to manage school information, logo, Principal digital signature, and Hero slider media"""
     if request.session.get('user_type') != 'admin':
         return redirect('admin_login')
     
@@ -2428,10 +2445,85 @@ def admin_school_settings(request):
     else:
         form = SchoolSettingsForm(instance=school_info)
     
+    hero_slides = HeroSlide.objects.all().order_by('display_order', '-created_at')
+
     return render(request, 'admin_portal/school_settings.html', {
         'form': form,
-        'school_info': school_info
+        'school_info': school_info,
+        'hero_slides': hero_slides,
     })
+
+
+def admin_hero_slide_add(request):
+    """Admin view to add hero media (Photo or Video)"""
+    if request.session.get('user_type') != 'admin':
+        return redirect('admin_login')
+    
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        subtitle = request.POST.get('subtitle', '').strip()
+        media_type = request.POST.get('media_type', 'image')
+        media_file = request.FILES.get('media_file')
+        media_url = request.POST.get('media_url', '').strip()
+        display_order = request.POST.get('display_order', '0')
+        is_active = request.POST.get('is_active') in ('on', 'true', '1')
+
+        if not media_file and not media_url:
+            messages.error(request, 'Please upload a photo/video file or provide a media URL.')
+            return redirect('/admin/school-settings/#hero-slider')
+
+        slide = HeroSlide(
+            title=title,
+            subtitle=subtitle,
+            media_type=media_type,
+            display_order=int(display_order) if display_order.isdigit() else 0,
+            is_active=is_active,
+        )
+
+        if media_file:
+            slide.media_file = media_file.read()
+            slide.media_mimetype = media_file.content_type
+            slide.media_filename = media_file.name
+            if media_file.content_type:
+                if media_file.content_type.startswith('video/'):
+                    slide.media_type = 'video'
+                elif media_file.content_type.startswith('image/'):
+                    slide.media_type = 'image'
+        elif media_url:
+            slide.media_url = media_url
+            if any(ext in media_url.lower() for ext in ['.mp4', '.webm', '.ogg', 'youtube.com', 'youtu.be', 'vimeo.com']):
+                slide.media_type = 'video'
+
+        slide.save()
+        type_label = "Video" if slide.media_type == 'video' else "Photo"
+        messages.success(request, f'Hero {type_label} slide added successfully! 🎉')
+        return redirect('/admin/school-settings/#hero-slider')
+
+    return redirect('admin_school_settings')
+
+
+def admin_hero_slide_delete(request, pk):
+    """Admin view to delete a hero media slide"""
+    if request.session.get('user_type') != 'admin':
+        return redirect('admin_login')
+    
+    slide = get_object_or_404(HeroSlide, pk=pk)
+    slide.delete()
+    messages.success(request, 'Hero slide deleted successfully! 🗑️')
+    return redirect('/admin/school-settings/#hero-slider')
+
+
+def admin_hero_slide_toggle(request, pk):
+    """Admin view to toggle active status of a hero media slide"""
+    if request.session.get('user_type') != 'admin':
+        return redirect('admin_login')
+    
+    slide = get_object_or_404(HeroSlide, pk=pk)
+    slide.is_active = not slide.is_active
+    slide.save()
+    status_str = "activated" if slide.is_active else "deactivated"
+    messages.success(request, f'Hero slide {status_str} successfully!')
+    return redirect('/admin/school-settings/#hero-slider')
 
 # ===================== HEALTH CHECK =====================
 

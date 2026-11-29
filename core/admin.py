@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     SchoolClass, Subject, Admin, AdminProfile, Teacher, Student,
     TeacherPayment, StudentPayment, TeacherAttendance, StudentAttendance,
-    Notice, Event, Exam, SchoolInfo
+    Notice, Event, Exam, SchoolInfo, HeroSlide
 )
 
 
@@ -99,3 +99,10 @@ class ExamAdmin(admin.ModelAdmin):
 class SchoolInfoAdmin(admin.ModelAdmin):
     list_display = ['school_name', 'director_name', 'principal_name', 'contact_number', 'email']
     search_fields = ['school_name', 'director_name', 'principal_name']
+
+
+@admin.register(HeroSlide)
+class HeroSlideAdmin(admin.ModelAdmin):
+    list_display = ['title', 'media_type', 'is_active', 'display_order', 'created_at']
+    list_filter = ['media_type', 'is_active']
+    search_fields = ['title', 'subtitle']

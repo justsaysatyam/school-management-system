@@ -7,9 +7,20 @@
     <main class="main-content">
         <div class="top-header">
             <div>
-                <h1 class="page-title">✍️ School Settings & Principal Signature</h1>
-                <p class="text-muted">Manage school details, official logo, and Principal's digital signature for PDF autofill.</p>
+                <h1 class="page-title">🏫 School Settings & Hero Video / Media</h1>
+                <p class="text-muted">Manage school details, official logo, Principal digital signature, and homepage Hero Video & Photo slider.</p>
             </div>
+        </div>
+
+        <!-- Quick Navigation Jump Links -->
+        <div style="display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap;">
+            <a href="#school-details-section" class="btn" style="background: #f8fafc; color: #1e293b; padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid #cbd5e1; display: inline-flex; align-items: center; gap: 6px;">
+                <span>✍️</span> School Profile & Signature
+            </a>
+            <a href="#hero-slider-section" class="btn" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #ffffff; padding: 8px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(124,58,237,0.25);">
+                <span>🎬</span> Hero Video & Photo Slider
+                <span style="background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">{{ hero_slides|length }}</span>
+            </a>
         </div>
 
         {% if messages %}
@@ -121,8 +132,8 @@
                         <div class="form-group mb-3">
                             <label class="form-label font-bold" style="font-weight: 600;">Current School Logo:</label>
                             <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 1rem; text-align: center;">
-                                {% if school_info.logo %}
-                                    <img src="{% url 'serve_binary' 'SchoolInfo' school_info.id 'logo' %}" 
+                                {% if school_info.logo_url or school_info.logo %}
+                                    <img src="{% if school_info.logo_url %}{{ school_info.logo_url }}{% else %}{% url 'serve_binary' 'SchoolInfo' school_info.id 'logo' %}{% endif %}" 
                                          alt="School Logo" 
                                          style="max-height: 80px; max-width: 160px; object-fit: contain; border-radius: 6px;">
                                 {% else %}
@@ -137,6 +148,14 @@
                             {{ form.logo }}
                             {% if form.logo.errors %}
                             <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 4px;">{{ form.logo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label font-semibold" for="id_logo_url">Or School Logo Image URL (Optional):</label>
+                            {{ form.logo_url }}
+                            {% if form.logo_url.errors %}
+                            <div class="text-danger" style="color: #ef4444; font-size: 0.85rem; margin-top: 4px;">{{ form.logo_url.errors }}</div>
                             {% endif %}
                         </div>
 
@@ -208,6 +227,257 @@
                 </button>
             </div>
         </form>
+
+        <!-- =================== HERO MEDIA SLIDER SECTION (PHOTOS & VIDEOS) =================== -->
+        <div id="hero-slider-section" style="margin-top: 1rem; margin-bottom: 3rem;">
+            <div class="card" style="border: 2px solid #7c3aed; background: #ffffff; box-shadow: 0 10px 25px rgba(124,58,237,0.08);">
+                <div class="card-header" style="background: linear-gradient(135deg, #5b21b6, #7c3aed); color: white; border-radius: 8px 8px 0 0; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 style="color: white; font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 10px;">
+                            <span>🎬</span> Homepage Hero Video & Photo Slider
+                        </h2>
+                        <p style="color: #ede9fe; margin: 4px 0 0 0; font-size: 0.9rem;">
+                            Add school hero videos and photos. Slides automatically transition every 5 seconds on the homepage.
+                        </p>
+                    </div>
+                    <span style="background: rgba(255,255,255,0.2); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                        ⏱️ Auto Slide: 5 Seconds
+                    </span>
+                </div>
+
+                <div style="padding: 1.5rem;">
+                    <!-- Information Notice -->
+                    <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px 18px; color: #5b21b6; margin-bottom: 1.5rem; font-size: 0.92rem; line-height: 1.6;">
+                        <strong>✨ Kaise Kaam Karta Hai:</strong>
+                        <ul style="margin: 6px 0 0 18px; padding: 0;">
+                            <li>Yahan se aap hero section ke liye <strong>Photos (JPG/PNG/WebP)</strong> aur <strong>Videos (MP4/WebM ya YouTube Link)</strong> add kar sakte hain.</li>
+                            <li>Homepage par yeh media <strong>har 5 second mein automatically slide</strong> karega.</li>
+                            <li><strong>Fallback:</strong> Agar koi bhi photo/video upload nahi kiya gaya hai ya sabhi inactive hain, toh <strong>by default current standard homepage hero banner</strong> jesa hai wesa hi dikhega.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Add New Slide Form -->
+                    <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                        <h3 style="color: #6b21a8; font-size: 1.15rem; margin-top: 0; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 8px;">
+                            <span>➕</span> Add New Hero Slide (Photo / Video)
+                        </h3>
+
+                        <form method="post" action="{% url 'admin_hero_slide_add' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <!-- Media Type Selector -->
+                            <div class="form-group mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #4c1d95;">Media Type *</label>
+                                <div style="display: flex; gap: 15px; margin-top: 4px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: white; padding: 8px 16px; border: 2px solid #ddd6fe; border-radius: 8px; font-weight: 600; color: #5b21b6;">
+                                        <input type="radio" name="media_type" value="image" checked onchange="handleMediaTypeChange('image')">
+                                        <span>📸 Photo / Image</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: white; padding: 8px 16px; border: 2px solid #ddd6fe; border-radius: 8px; font-weight: 600; color: #5b21b6;">
+                                        <input type="radio" name="media_type" value="video" onchange="handleMediaTypeChange('video')">
+                                        <span>🎥 Video (MP4 / WebM / YouTube)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid-2" style="gap: 1.25rem;">
+                                <!-- Slide Title (Optional) -->
+                                <div class="form-group">
+                                    <label class="form-label" style="font-weight: 600;">Slide Title / Heading (Optional):</label>
+                                    <input type="text" name="title" class="form-input" placeholder="e.g. Welcome to Mid Point School" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; width: 100%;">
+                                    <small class="text-muted">Empty chhodne par school ka name show hoga.</small>
+                                </div>
+
+                                <!-- Slide Subtitle (Optional) -->
+                                <div class="form-group">
+                                    <label class="form-label" style="font-weight: 600;">Slide Subtitle / Caption (Optional):</label>
+                                    <input type="text" name="subtitle" class="form-input" placeholder="e.g. Excellence in Education & Modern Learning" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; width: 100%;">
+                                    <small class="text-muted">Empty chhodne par school motto show hoga.</small>
+                                </div>
+                            </div>
+
+                            <!-- Source Tabs (File Upload vs External URL) -->
+                            <div class="form-group mt-3 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #4c1d95;">Media Source *</label>
+                                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                                    <button type="button" id="hero-tab-btn-file" onclick="switchHeroSourceTab('file')" style="padding: 8px 18px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; background: #7c3aed; color: white;">
+                                        📁 Upload File
+                                    </button>
+                                    <button type="button" id="hero-tab-btn-url" onclick="switchHeroSourceTab('url')" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; background: white; color: #475569;">
+                                        🔗 External URL / YouTube
+                                    </button>
+                                </div>
+
+                                <!-- File Upload Input -->
+                                <div id="hero-source-file-block">
+                                    <input type="file" name="media_file" id="hero_media_file_input" class="form-input" accept="image/*" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; width: 100%; background: white;">
+                                    <small id="hero_file_hint" class="text-muted" style="display: block; margin-top: 4px;">
+                                        Supported Photo Formats: JPG, PNG, WebP (High resolution recommended)
+                                    </small>
+                                </div>
+
+                                <!-- External URL Input -->
+                                <div id="hero-source-url-block" style="display: none;">
+                                    <input type="url" name="media_url" id="hero_media_url_input" class="form-input" placeholder="https://example.com/video.mp4 ya https://www.youtube.com/watch?v=..." style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; width: 100%; background: white;">
+                                    <small class="text-muted" style="display: block; margin-top: 4px;">
+                                        Direct video URL (.mp4, .webm), YouTube link, ya direct image URL daalein.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 1rem;">
+                                <!-- Display Order -->
+                                <div style="width: 140px;">
+                                    <label class="form-label" style="font-weight: 600; font-size: 0.9rem;">Slide Order:</label>
+                                    <input type="number" name="display_order" value="0" class="form-input" style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; width: 100%;">
+                                </div>
+
+                                <!-- Active Checkbox -->
+                                <div style="padding-top: 22px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #1e293b; cursor: pointer;">
+                                        <input type="checkbox" name="is_active" checked style="width: 18px; height: 18px; accent-color: #7c3aed;">
+                                        <span>Show on Homepage Slider (Active)</span>
+                                    </label>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div style="padding-top: 22px; margin-left: auto;">
+                                    <button type="submit" class="btn" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; padding: 10px 24px; border-radius: 8px; font-weight: 600; border: none; box-shadow: 0 4px 12px rgba(109,40,217,0.3); cursor: pointer;">
+                                        ➕ Add to Hero Slider
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Existing Hero Slides List -->
+                    <div>
+                        <h3 style="color: #1e293b; font-size: 1.15rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <span>🎞️</span> Current Hero Slides ({{ hero_slides|length }})
+                        </h3>
+
+                        {% if hero_slides %}
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                            {% for slide in hero_slides %}
+                            <div style="background: white; border: 1px solid {% if slide.is_active %}#c4b5fd{% else %}#e2e8f0{% endif %}; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; flex-direction: column;">
+                                <!-- Media Preview -->
+                                <div style="height: 160px; background: #0f172a; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                    {% if slide.media_type == 'video' %}
+                                        {% if slide.youtube_embed_url %}
+                                            <iframe src="{{ slide.youtube_embed_url }}" style="width: 100%; height: 100%; border: none;" allow="autoplay"></iframe>
+                                        {% elif slide.media_url %}
+                                            <video src="{{ slide.media_url }}" controls muted preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                                        {% elif slide.media_file %}
+                                            <video src="{% url 'serve_binary' 'HeroSlide' slide.id 'media_file' %}" controls muted preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                                        {% else %}
+                                            <div style="color: #94a3b8; font-size: 0.9rem;">🎥 Video (Preview unavailable)</div>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if slide.media_url %}
+                                            <img src="{{ slide.media_url }}" alt="{{ slide.title|default:'Hero Slide' }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% elif slide.media_file %}
+                                            <img src="{% url 'serve_binary' 'HeroSlide' slide.id 'media_file' %}" alt="{{ slide.title|default:'Hero Slide' }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% else %}
+                                            <div style="color: #94a3b8; font-size: 0.9rem;">📸 Photo (No image)</div>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <!-- Type Badge -->
+                                    <span style="position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.85); color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(4px);">
+                                        {% if slide.media_type == 'video' %}🎥 Video{% else %}📸 Photo{% endif %}
+                                    </span>
+
+                                    <!-- Active Status Badge -->
+                                    <span style="position: absolute; top: 10px; right: 10px; background: {% if slide.is_active %}#10b981{% else %}#64748b{% endif %}; color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
+                                        {% if slide.is_active %}Active (Visible){% else %}Inactive (Hidden){% endif %}
+                                    </span>
+
+                                    <!-- Slide Order Badge -->
+                                    <span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">
+                                        Order: {{ slide.display_order }}
+                                    </span>
+                                </div>
+
+                                <!-- Slide Info -->
+                                <div style="padding: 1rem; flex: 1; display: flex; flex-direction: column;">
+                                    <h4 style="margin: 0 0 6px 0; font-size: 1rem; color: #1e293b; font-weight: 600;">
+                                        {{ slide.title|default:"(Default School Name)" }}
+                                    </h4>
+                                    <p style="margin: 0 0 12px 0; font-size: 0.85rem; color: #64748b; line-height: 1.4; flex: 1;">
+                                        {{ slide.subtitle|default:"(Default School Motto)" }}
+                                    </p>
+
+                                    <!-- Action Buttons -->
+                                    <div style="display: flex; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px; margin-top: auto;">
+                                        <a href="{% url 'admin_hero_slide_toggle' slide.id %}" class="btn" style="flex: 1; text-align: center; font-size: 0.85rem; padding: 7px 10px; border-radius: 6px; text-decoration: none; font-weight: 600; background: {% if slide.is_active %}#fef3c7; color: #92400e; border: 1px solid #fde68a;{% else %}#d1fae5; color: #065f46; border: 1px solid #a7f3d0;{% endif %}">
+                                            {% if slide.is_active %}⏸️ Deactivate{% else %}▶️ Activate{% endif %}
+                                        </a>
+                                        <a href="{% url 'admin_hero_slide_delete' slide.id %}" class="btn" onclick="return confirm('Kya aap is hero slide ko delete karna chahte hain?');" style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; font-size: 0.85rem; padding: 7px 12px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                                            🗑️ Delete
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 2.5rem; text-align: center; color: #64748b;">
+                            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎬</div>
+                            <h4 style="font-size: 1.1rem; color: #334155; margin: 0 0 6px 0;">No Hero Media Slides Added Yet</h4>
+                            <p style="margin: 0; font-size: 0.92rem; color: #64748b; max-width: 550px; margin: 0 auto;">
+                                Currently, the homepage is displaying the <strong>default original hero banner</strong>. Upar diye gaye form se photos ya videos add karein taaki homepage par 5-second dynamic slider shuru ho jaye.
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function handleMediaTypeChange(type) {
+                const fileInput = document.getElementById('hero_media_file_input');
+                const fileHint = document.getElementById('hero_file_hint');
+                const urlInput = document.getElementById('hero_media_url_input');
+                
+                if (type === 'video') {
+                    if (fileInput) fileInput.setAttribute('accept', 'video/mp4,video/webm,video/ogg,video/*');
+                    if (fileHint) fileHint.innerHTML = 'Supported Video Formats: MP4, WebM (Lightweight / compressed video recommended for fast loading)';
+                    if (urlInput) urlInput.placeholder = 'https://example.com/video.mp4 ya https://www.youtube.com/watch?v=...';
+                } else {
+                    if (fileInput) fileInput.setAttribute('accept', 'image/jpeg,image/png,image/webp,image/*');
+                    if (fileHint) fileHint.innerHTML = 'Supported Photo Formats: JPG, PNG, WebP (High resolution landscape recommended)';
+                    if (urlInput) urlInput.placeholder = 'https://example.com/photo.jpg';
+                }
+            }
+
+            function switchHeroSourceTab(tab) {
+                const fileBlock = document.getElementById('hero-source-file-block');
+                const urlBlock = document.getElementById('hero-source-url-block');
+                const btnFile = document.getElementById('hero-tab-btn-file');
+                const btnUrl = document.getElementById('hero-tab-btn-url');
+
+                if (tab === 'file') {
+                    fileBlock.style.display = 'block';
+                    urlBlock.style.display = 'none';
+                    btnFile.style.background = '#7c3aed';
+                    btnFile.style.color = '#ffffff';
+                    btnFile.style.border = 'none';
+                    btnUrl.style.background = '#ffffff';
+                    btnUrl.style.color = '#475569';
+                    btnUrl.style.border = '1px solid #cbd5e1';
+                } else {
+                    fileBlock.style.display = 'none';
+                    urlBlock.style.display = 'block';
+                    btnUrl.style.background = '#7c3aed';
+                    btnUrl.style.color = '#ffffff';
+                    btnUrl.style.border = 'none';
+                    btnFile.style.background = '#ffffff';
+                    btnFile.style.color = '#475569';
+                    btnFile.style.border = '1px solid #cbd5e1';
+                }
+            }
+        </script>
     </main>
 </div>
 {% endblock %}

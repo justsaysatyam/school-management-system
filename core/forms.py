@@ -200,6 +200,14 @@ class SchoolSettingsForm(forms.ModelForm):
             'accept': 'image/*'
         })
     )
+    logo_url = forms.URLField(
+        required=False,
+        widget=forms.URLInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'https://example.com/logo.png (optional)'
+        }),
+        help_text="Or direct URL to School Logo image."
+    )
     principal_signature = forms.FileField(
         required=False,
         widget=forms.FileInput(attrs={
@@ -253,11 +261,18 @@ class SchoolSettingsForm(forms.ModelForm):
         instance = super().save(commit=False)
         
         # Logo handling
+        logo_url = self.cleaned_data.get('logo_url')
         logo = self.cleaned_data.get('logo')
-        if logo and hasattr(logo, 'read'):
+        if logo_url:
+            instance.logo_url = logo_url
+            instance.logo = None
+            instance.logo_mimetype = None
+            instance.logo_filename = None
+        elif logo and hasattr(logo, 'read'):
             instance.logo = logo.read()
             instance.logo_mimetype = getattr(logo, 'content_type', 'image/png')
             instance.logo_filename = getattr(logo, 'name', 'school_logo.png')
+            instance.logo_url = None
 
         # Principal signature handling
         remove_sig = self.cleaned_data.get('remove_signature')
